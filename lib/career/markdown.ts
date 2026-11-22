@@ -20,8 +20,10 @@ export function renderCareerPage(stem: string, lang: Lang, basePath: string = BA
   const file = path.join(CONTENT_DIR, lang === "en" ? `${stem}.en.md` : `${stem}.md`);
   const raw = fs.readFileSync(file, "utf-8");
 
-  let text = preprocessMarkdownInHtmlDivs(raw);
+  let text = convertSmartQuotes(raw);
+  text = preprocessMarkdownInHtmlDivs(text);
   text = preprocessSkills(text, lang);
+  text = fixBoldLinkClosing(text);
 
   const env = {};
   const tokens = md.parse(text, env);
@@ -39,10 +41,39 @@ export function renderCareerPage(stem: string, lang: Lang, basePath: string = BA
     .replace(/href="decisions\.html/g, `href="${basePath}/decisions`);
   const { html, diagramIds } = injectDiagrams(bodyHtml, lang);
 
-  const toc = buildTocTree(headings.filter((h) => h.level <= 3));
+  // Python 쪽 toc_html(md.toc_tokens, depth=2)과 동일하게 h1·h2만 사이드바 목차에 올린다.
+  // h3(예: "What did I do")는 본문 id는 그대로 받지만 목차에는 나타나지 않는다.
+  const toc = buildTocTree(headings.filter((h) => h.level <= 2));
   const diagrams = diagramIds.map((id) => loadDiagram(id, lang));
 
   return { bodyHtml: html, toc, diagrams };
+}
+
+/** 스트레이트 큰따옴표(")를 번갈아 여는/닫는 곡선 따옴표(“ ”)로 바꾼다. Python-Markdown의
+ * smarty 확장과 동일한 결과를 내려는 것인데, markdown-it의 typographer 스마트따옴표는
+ * CommonMark 플랭킹 규칙을 따라서 "...를"처럼 닫는 따옴표 바로 뒤에 공백 없이 조사가
+ * 붙는(한국어에서 아주 흔한) 경우 변환에 실패한다. 그래서 공백 인접 여부와 무관하게
+ * 등장 순서대로 단순히 여닫음을 번갈아 처리한다. HTML 태그(`<...>`) 안의 따옴표는
+ * attribute 구분자이므로 건드리지 않는다. */
+function convertSmartQuotes(text: string): string {
+  let result = "";
+  let inTag = false;
+  let openNext = true;
+  for (const ch of text) {
+    if (ch === "<") {
+      inTag = true;
+      result += ch;
+    } else if (ch === ">") {
+      inTag = false;
+      result += ch;
+    } else if (ch === '"' && !inTag) {
+      result += openNext ? "“" : "”";
+      openNext = !openNext;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
 }
 
 /** `<div ... markdown="1">...</div>` 안의 markdown(볼드·단락)을 미리 변환한다 (Python-Markdown의 extra.md_in_html 대응). */
@@ -57,6 +88,18 @@ function preprocessMarkdownInHtmlDivs(text: string): string {
         .join("\n");
       return `<div${before}${after}>\n${body}\n</div>`;
     },
+  );
+}
+
+/** CommonMark(markdown-it)는 `**[링크](url)**뒤이어진글자`처럼 닫는 `**` 바로 뒤에
+ * 공백/문장부호 없이 글자·숫자가 붙으면 강조를 닫지 못하고 `**`를 리터럴로 남긴다
+ * (Python-Markdown은 더 느슨해서 이 패턴을 문제없이 볼드 처리했음). `**[text](url)**`
+ * 형태만 좁게 찾아서 markdown-it의 링크 파서를 거치지 않고 직접 `<strong><a>`로 바꿔
+ * 치환한다 — 정상적으로 닫히는 나머지 볼드+링크 조합은 그대로 markdown-it에 맡긴다. */
+function fixBoldLinkClosing(text: string): string {
+  return text.replace(
+    /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*(?=[\p{L}\p{N}])/gu,
+    (_m, label: string, href: string) => `<strong><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></strong>`,
   );
 }
 

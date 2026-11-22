@@ -39,7 +39,7 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
   const byId = useRef<Map<string, DiagramEntry>>(new Map(diagrams.map((d) => [d.id, d])));
   const strings = STRINGS[lang];
 
-  function loadMermaid(): Promise<MermaidLib> {
+  function loadMermaid(dark: boolean): Promise<MermaidLib> {
     if (lib.current) return lib.current;
     lib.current = new Promise((resolve, reject) => {
       const s = document.createElement("script");
@@ -47,11 +47,7 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
       s.onload = () => {
         window.mermaid!.initialize({
           startOnLoad: false,
-          // 일부 도식(.mmd)이 강조 박스 색을 rgb(219,234,254) 같은 밝은 값으로
-          // 하드코딩해 둬서, 다크 테마(밝은 글씨)를 쓰면 그 박스 안 글씨가
-          // 거의 안 보일 정도로 대비가 깨진다. 페이지 다크모드와 무관하게
-          // 항상 밝은 배경을 전제로 한 테마로 고정한다.
-          theme: "neutral",
+          theme: dark ? "dark" : "neutral",
           securityLevel: "strict",
           fontFamily: "inherit",
           flowchart: { htmlLabels: true, curve: "basis", padding: 12, nodeSpacing: 34, rankSpacing: 44 },
@@ -63,6 +59,16 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
       document.head.appendChild(s);
     });
     return lib.current;
+  }
+
+  // 일부 sequenceDiagram이 강조 박스 배경을 `rgb(219,234,254)`(밝은 파스텔 블루)로
+  // 하드코딩해 둬서, 다크 테마의 밝은 글씨(messageText 등)가 그 위에서 거의 안 보였다.
+  // 박스 안 참가자 헤더는 자체 배경(.actor)이 있어 원래도 문제없었던 반면, 박스 라벨과
+  // 그 위를 지나는 화살표 텍스트는 테마 기본 색(밝은 회색)을 그대로 쓰기 때문에, 다크
+  // 모드에서는 박스 배경 자체를 어두운 색으로 바꿔서 그 밝은 글씨가 받쳐지도록 한다.
+  function adaptForTheme(source: string, dark: boolean): string {
+    if (!dark) return source;
+    return source.replace(/rgb\(219,\s*234,\s*254\)/g, "rgb(30,41,59)");
   }
 
   function openDiagram(id: string) {
@@ -77,8 +83,9 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
       return;
     }
     setBodyHtml('<p style="color:var(--muted)">…</p>');
-    loadMermaid()
-      .then((m) => m.render(`dg-svg-${id}`, d.source.trim()))
+    const dark = window.matchMedia?.("(prefers-color-scheme:dark)").matches ?? false;
+    loadMermaid(dark)
+      .then((m) => m.render(`dg-svg-${id}`, adaptForTheme(d.source.trim(), dark)))
       .then((r) => {
         cache.current[id] = r.svg;
         setBodyHtml(r.svg);
