@@ -14,7 +14,7 @@ export default function Home() {
             아키텍처를 설계·구축해 왔습니다.
           </p>
           <p>
-            최근 3년은 Maplestory Universe에서 두 축에 집중했습니다.
+            최근 3년은 MapleStory Universe에서 두 축에 집중했습니다.
             파편화된 트래픽 제어 로직을 <b>단일 정책 서비스</b>로
             통합했고, 이기종 이벤트 소스 간 상태 불일치를 해결하는{" "}
             <b>분산 트랜잭션 파이프라인</b>을 설계했습니다. 그 위에서
@@ -35,8 +35,8 @@ export default function Home() {
             role="Backend Developer · Platform Development Team"
           >
             <p>
-              NEXON 자회사로, Maplestory IP를 기반으로 한 Web3 게임 플랫폼
-              <b> Maplestory Universe</b>를 만들고 있습니다. 누적 가입자
+              NEXON 자회사로, MapleStory IP를 기반으로 한 Web3 게임 플랫폼
+              <b> MapleStory Universe</b>를 만들고 있습니다. 누적 가입자
               500만 · DAU 30만 · 동시 접속자 5만 규모이며, API
               게이트웨이는 최대 RPS 24,000을 처리합니다(Datadog 기준). 크로스체인 전송
               도메인(Swap &amp; Warp)과 정책 서비스를
@@ -179,7 +179,7 @@ export default function Home() {
                 ]}
               >
                 <Block label="문제">
-                  Maplestory Universe의 거래·민팅·전송 이력은 하나의 서비스에
+                  MapleStory Universe의 거래·민팅·전송 이력은 하나의 서비스에
                   쌓이지만, 요청 측(tracker)과 체인 측(watcher) 두 소스에서 별도
                   이벤트가 순서 보장 없이 도착하고, 같은 블록 시각의 이벤트가
                   중복으로 올 수 있었습니다. 그 위에 추가되는 <b>크로스체인 자산
@@ -450,7 +450,7 @@ function Header() {
       </p>
       <div className="mt-6 border-t border-rule pt-5">
         <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-muted">
-          Maplestory Universe · 최근 3년 · 핵심 역량
+          MapleStory Universe · 최근 3년 · 핵심 역량
         </p>
         <dl className="grid grid-cols-1 gap-y-3 sm:grid-cols-3 sm:gap-x-4">
           <Stat value="선점·멱등" label="분산 트랜잭션 정합성" />

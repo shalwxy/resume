@@ -23,7 +23,7 @@ AI | Vertex AI (LLM):2, Omniverse·IsaacSim:1
 
 # Work Experience
 
-## NEXON UNIVERSE — Maplestory Universe
+## NEXON UNIVERSE — MapleStory Universe
 
 <p class="meta">Backend Developer · 넥슨유니버스 플랫폼개발팀 · 2023.11 ~ 2026.11 (3년)</p>
 
