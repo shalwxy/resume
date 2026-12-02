@@ -317,8 +317,8 @@ Oracle Cloud Infrastructure를 이용하는 고객사·관리자를 대상으로
 <thead><tr><th>자격명</th><th>발급 기관</th><th>취득일</th></tr></thead>
 <tbody>
 <tr><td><strong>정보처리기사</strong></td><td>과학기술정보통신부</td><td>2019.08</td></tr>
-<tr><td><strong>SQL개발자 (SQLD)</strong></td><td>한국데이터산업진흥원</td><td>2019.09</td></tr>
 <tr><td><strong>정보보안기사</strong></td><td>과학기술정보통신부</td><td>2023.05</td></tr>
+<tr><td><strong>SQL개발자 (SQLD)</strong></td><td>한국데이터산업진흥원</td><td>2019.09</td></tr>
 <tr><td><strong>리눅스마스터 1급</strong></td><td>한국정보통신진흥협회</td><td>2021.05</td></tr>
 <tr><td><strong>네트워크관리사 1급</strong></td><td>한국정보통신자격협회</td><td>2023.05</td></tr>
 </tbody>

@@ -196,8 +196,8 @@ I started on the on-chain/off-chain synchronization layer and went on to work on
 <thead><tr><th>Certification</th><th>Issuer</th><th>Date</th></tr></thead>
 <tbody>
 <tr><td><strong>Engineer Information Processing</strong></td><td>Ministry of Science and ICT</td><td>Aug 2019</td></tr>
-<tr><td><strong>SQL Developer (SQLD)</strong></td><td>Korea Data Agency</td><td>Sep 2019</td></tr>
 <tr><td><strong>Information Security Engineer</strong></td><td>Ministry of Science and ICT</td><td>May 2023</td></tr>
+<tr><td><strong>SQL Developer (SQLD)</strong></td><td>Korea Data Agency</td><td>Sep 2019</td></tr>
 <tr><td><strong>Linux Master Level 1</strong></td><td>KAIT</td><td>May 2021</td></tr>
 <tr><td><strong>Network Administrator Level 1</strong></td><td>ICQA</td><td>May 2023</td></tr>
 </tbody>
