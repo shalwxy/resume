@@ -112,7 +112,7 @@ export default function Home() {
                     애플리케이션 발행 실패라는 유실 경로가 사라짐
                   </li>
                   <li>
-                    replication slot이 방치되면 WAL이 쌓여 운영 DB를 위협하므로,
+                    replication slot이 방치되면 WAL이 쌓여 운영 DB를 위협하므로,{" "}
                     <b>slot keepalive 배치</b>를 두어 유휴 구간에서도 slot이
                     전진하도록 관리
                   </li>
