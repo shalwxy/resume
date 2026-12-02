@@ -205,12 +205,43 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
     function onGesture(e: Event) {
       e.preventDefault();
     }
+    // 데스크톱에서는 휠을 줌으로 쓰는 대신, 마우스 드래그로 캔버스를 이동(팬)한다.
+    // 모바일 한 손가락 드래그는 touchmove에서 preventDefault하지 않으므로 overflow:auto의
+    // 네이티브 스크롤이 그대로 처리한다(별도 구현 불필요).
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartScrollLeft = 0;
+    let dragStartScrollTop = 0;
+    function onMouseDown(e: MouseEvent) {
+      if (e.button !== 0 || !bd) return;
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartScrollLeft = bd.scrollLeft;
+      dragStartScrollTop = bd.scrollTop;
+      bd.classList.add("dragging");
+      e.preventDefault();
+    }
+    function onMouseMove(e: MouseEvent) {
+      if (!dragging || !bd) return;
+      bd.scrollLeft = dragStartScrollLeft - (e.clientX - dragStartX);
+      bd.scrollTop = dragStartScrollTop - (e.clientY - dragStartY);
+    }
+    function onMouseUp() {
+      if (!dragging || !bd) return;
+      dragging = false;
+      bd.classList.remove("dragging");
+    }
     bd?.addEventListener("wheel", onWheel, { passive: false });
     bd?.addEventListener("touchstart", onTouchStart, { passive: true });
     bd?.addEventListener("touchmove", onTouchMove, { passive: false });
     bd?.addEventListener("touchend", onTouchEnd, { passive: true });
     bd?.addEventListener("gesturestart", onGesture, { passive: false });
     bd?.addEventListener("gesturechange", onGesture, { passive: false });
+    bd?.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
 
     return () => {
       if (timer) clearTimeout(timer);
@@ -222,6 +253,9 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
       bd?.removeEventListener("touchend", onTouchEnd);
       bd?.removeEventListener("gesturestart", onGesture);
       bd?.removeEventListener("gesturechange", onGesture);
+      bd?.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
