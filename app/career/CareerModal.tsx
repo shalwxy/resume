@@ -42,52 +42,81 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
   const bdRef = useRef<HTMLDivElement>(null);
   const mmRef = useRef<HTMLDivElement>(null);
   const scale = useRef(1);
+  const pan = useRef({ x: 0, y: 0 });
+  // mm의 변환 전(scale=1) 원본 크기. 팬 범위를 계산하는 기준이 된다.
+  const naturalSize = useRef({ w: 0, h: 0 });
   const strings = STRINGS[lang];
 
   function resetZoom() {
     scale.current = 1;
+    pan.current = { x: 0, y: 0 };
     if (mmRef.current) mmRef.current.style.transform = "";
-    if (bdRef.current) {
-      bdRef.current.scrollLeft = 0;
-      bdRef.current.scrollTop = 0;
-    }
+  }
+
+  function getAvailSize() {
+    const bd = bdRef.current;
+    if (!bd) return { w: 0, h: 0 };
+    const cs = getComputedStyle(bd);
+    return {
+      w: bd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: bd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+    };
+  }
+
+  // 도식이 뷰포트보다 작으면 중앙에 고정하고(팬 불가), 크면 도식의 가장자리가
+  // 뷰포트 가장자리에 닿는 지점까지만 이동을 허용한다 — 그 너머의 여백으로는
+  // 못 가게 막아서 왼쪽/오른쪽, 위/아래가 대칭으로 동작하도록 한다.
+  function clampAxis(pos: number, contentSize: number, viewSize: number): number {
+    if (contentSize <= viewSize) return (viewSize - contentSize) / 2;
+    return Math.min(0, Math.max(viewSize - contentSize, pos));
+  }
+
+  function applyTransform() {
+    const mm = mmRef.current;
+    if (!mm) return;
+    const { w, h } = naturalSize.current;
+    const { w: availW, h: availH } = getAvailSize();
+    const s = scale.current;
+    pan.current.x = clampAxis(pan.current.x, w * s, availW);
+    pan.current.y = clampAxis(pan.current.y, h * s, availH);
+    mm.style.transform = `translate(${pan.current.x}px, ${pan.current.y}px) scale(${s})`;
   }
 
   // 커서(또는 두 손가락의 중간점)가 가리키는 지점을 화면상에서 고정한 채로 확대/축소한다.
-  // mm의 transform-origin이 (0,0)이라 scale만 바꿔도 mm의 좌상단 좌표는 그대로이므로,
-  // 그 지점의 콘텐츠 좌표(contentX/Y)만 구해두면 scrollLeft/Top에 차이분만 더해주면 된다.
   function zoomAt(targetScale: number, clientX: number, clientY: number) {
     const bd = bdRef.current;
-    const mm = mmRef.current;
-    if (!bd || !mm) return;
+    if (!bd) return;
     const oldScale = scale.current;
     const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, targetScale));
     if (newScale === oldScale) return;
-    const mmRect = mm.getBoundingClientRect();
-    const contentX = (clientX - mmRect.left) / oldScale;
-    const contentY = (clientY - mmRect.top) / oldScale;
+    const bdRect = bd.getBoundingClientRect();
+    const cs = getComputedStyle(bd);
+    const originX = clientX - bdRect.left - parseFloat(cs.paddingLeft);
+    const originY = clientY - bdRect.top - parseFloat(cs.paddingTop);
+    const contentX = (originX - pan.current.x) / oldScale;
+    const contentY = (originY - pan.current.y) / oldScale;
     scale.current = newScale;
-    mm.style.transform = `scale(${newScale})`;
-    bd.scrollLeft += contentX * (newScale - oldScale);
-    bd.scrollTop += contentY * (newScale - oldScale);
+    pan.current.x = originX - contentX * newScale;
+    pan.current.y = originY - contentY * newScale;
+    applyTransform();
   }
 
-  // 도식을 처음 띄울 때, 뷰포트 중앙을 기준점으로 삼아 zoomAt을 한 번 호출해
-  // 도식 원본 크기와 무관하게 창을 가득 채우도록(작으면 확대, 크면 축소) 맞춘다.
+  // 도식을 처음 띄울 때, 원본 크기와 무관하게 창을 가득 채우도록(작으면 확대,
+  // 크면 축소) 맞춘다. applyTransform의 clampAxis가 남는 축은 중앙에 고정한다.
   useLayoutEffect(() => {
     if (!open) return;
-    const bd = bdRef.current;
     const mm = mmRef.current;
-    if (!bd || !mm) return;
+    if (!mm) return;
     if (!mm.querySelector("svg")) return;
     const mmRect = mm.getBoundingClientRect();
     if (!mmRect.width || !mmRect.height) return;
-    const cs = getComputedStyle(bd);
-    const availW = bd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const availH = bd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    naturalSize.current = { w: mmRect.width, h: mmRect.height };
+    const { w: availW, h: availH } = getAvailSize();
     const fit = Math.min(availW / mmRect.width, availH / mmRect.height);
-    const bdRect = bd.getBoundingClientRect();
-    zoomAt(fit, bdRect.left + bdRect.width / 2, bdRect.top + bdRect.height / 2);
+    scale.current = Math.min(MAX_SCALE, Math.max(MIN_SCALE, fit));
+    pan.current = { x: 0, y: 0 };
+    applyTransform();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bodyHtml, openToken, open]);
 
   function loadMermaid(dark: boolean): Promise<MermaidLib> {
@@ -181,10 +210,21 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
     function touchDist(t0: Touch, t1: Touch) {
       return Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
     }
+    // 한 손가락 드래그(팬)의 시작 지점/팬 값을 기록해둔다. touchmove에서
+    // 손가락 이동량만큼 pan을 갱신한다.
+    let touchDragStartX = 0;
+    let touchDragStartY = 0;
+    let touchDragStartPanX = 0;
+    let touchDragStartPanY = 0;
     function onTouchStart(e: TouchEvent) {
       if (e.touches.length === 2) {
         pinchStartDist = touchDist(e.touches[0], e.touches[1]);
         pinchStartScale = scale.current;
+      } else if (e.touches.length === 1) {
+        touchDragStartX = e.touches[0].clientX;
+        touchDragStartY = e.touches[0].clientY;
+        touchDragStartPanX = pan.current.x;
+        touchDragStartPanY = pan.current.y;
       }
     }
     function onTouchMove(e: TouchEvent) {
@@ -195,6 +235,12 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
         const midX = (t0.clientX + t1.clientX) / 2;
         const midY = (t0.clientY + t1.clientY) / 2;
         zoomAt(pinchStartScale * (dist / pinchStartDist), midX, midY);
+      } else if (e.touches.length === 1) {
+        e.preventDefault();
+        const t = e.touches[0];
+        pan.current.x = touchDragStartPanX + (t.clientX - touchDragStartX);
+        pan.current.y = touchDragStartPanY + (t.clientY - touchDragStartY);
+        applyTransform();
       }
     }
     function onTouchEnd(e: TouchEvent) {
@@ -205,33 +251,32 @@ export default function CareerModal({ diagrams, lang }: { diagrams: DiagramEntry
     function onGesture(e: Event) {
       e.preventDefault();
     }
-    // 데스크톱에서는 휠을 줌으로 쓰는 대신, 마우스 드래그로 캔버스를 이동(팬)한다.
-    // 모바일 한 손가락 드래그는 touchmove에서 preventDefault하지 않으므로 overflow:auto의
-    // 네이티브 스크롤이 그대로 처리한다(별도 구현 불필요).
+    // 데스크톱에서는 마우스 드래그로 캔버스를 이동(팬)한다.
     let dragging = false;
     let dragStartX = 0;
     let dragStartY = 0;
-    let dragStartScrollLeft = 0;
-    let dragStartScrollTop = 0;
+    let dragStartPanX = 0;
+    let dragStartPanY = 0;
     function onMouseDown(e: MouseEvent) {
-      if (e.button !== 0 || !bd) return;
+      if (e.button !== 0) return;
       dragging = true;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
-      dragStartScrollLeft = bd.scrollLeft;
-      dragStartScrollTop = bd.scrollTop;
-      bd.classList.add("dragging");
+      dragStartPanX = pan.current.x;
+      dragStartPanY = pan.current.y;
+      bd?.classList.add("dragging");
       e.preventDefault();
     }
     function onMouseMove(e: MouseEvent) {
-      if (!dragging || !bd) return;
-      bd.scrollLeft = dragStartScrollLeft - (e.clientX - dragStartX);
-      bd.scrollTop = dragStartScrollTop - (e.clientY - dragStartY);
+      if (!dragging) return;
+      pan.current.x = dragStartPanX + (e.clientX - dragStartX);
+      pan.current.y = dragStartPanY + (e.clientY - dragStartY);
+      applyTransform();
     }
     function onMouseUp() {
-      if (!dragging || !bd) return;
+      if (!dragging) return;
       dragging = false;
-      bd.classList.remove("dragging");
+      bd?.classList.remove("dragging");
     }
     bd?.addEventListener("wheel", onWheel, { passive: false });
     bd?.addEventListener("touchstart", onTouchStart, { passive: true });

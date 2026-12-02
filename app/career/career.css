@@ -89,9 +89,9 @@ html:has(.career){scroll-padding-top:76px}
 .career .modal .hd{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .career .modal .hd h3{margin:0;font-size:1rem;flex:1}
 .career .modal .hd button{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.9rem}
-.career .modal .bd{overflow:auto;padding:18px 22px 10px;flex:1;touch-action:pan-x pan-y;cursor:grab;user-select:none}
+.career .modal .bd{overflow:hidden;padding:18px;flex:1;touch-action:none;cursor:grab;user-select:none}
 .career .modal .bd.dragging{cursor:grabbing}
-.career .modal .bd .mm{min-height:120px;width:fit-content;margin:0 auto;transform-origin:0 0}
+.career .modal .bd .mm{min-height:120px;width:fit-content;transform-origin:0 0}
 .career .modal .bd .mm svg{height:auto;display:block}
 .career .modal .legend{margin:0;padding:8px 22px 16px;font-size:.8rem;color:var(--muted);text-align:left}
 .career .modal .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:#dbeafe;border:2px solid #2563eb;vertical-align:-2px;margin-right:6px}
