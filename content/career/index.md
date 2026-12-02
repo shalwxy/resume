@@ -1,4 +1,4 @@
-# Career Description
+# 경력 소개
 
 안녕하세요. 이승하입니다.
 
@@ -8,7 +8,7 @@
 
 ---
 
-# Skills
+# 기술 스택
 
 ::: skills
 Languages | Go:3, Java (Spring):3, SQL:3, Python:2, Shell:2
@@ -21,9 +21,9 @@ AI | Vertex AI (LLM):2, Omniverse·IsaacSim:1
 
 ---
 
-# Work Experience
+# 경력 사항
 
-## NEXON UNIVERSE — MapleStory Universe
+## 넥슨유니버스 — MapleStory Universe
 
 <p class="meta">Backend Developer · 넥슨유니버스 플랫폼개발팀 · 2023.11 ~ 2026.11 (3년)</p>
 
@@ -138,7 +138,7 @@ AI | Vertex AI (LLM):2, Omniverse·IsaacSim:1
 
 ---
 
-## TURTLE KNOWLEDGE — AI Engineering R&D
+## 터틀날리지 — AI Engineering R&D
 
 <p class="meta">AI Engineering R&D · 터틀날리지 AI사업본부 AI서비스1팀 · 2022.01 ~ 2023.10 (1년 10개월)</p>
 
@@ -208,7 +208,7 @@ NVIDIA GPU를 사용하는 Kubernetes 및 Slurm 클러스터 용도 인프라 �
 
 ---
 
-## TURTLE KNOWLEDGE — Backend Developer
+## 터틀날리지 — Backend Developer
 
 <p class="meta">Backend Developer · 터틀날리지 기술연구소 연구2실 · 2019.11 ~ 2021.12 (2년)</p>
 
@@ -287,7 +287,7 @@ Oracle Cloud Infrastructure를 이용하는 고객사·관리자를 대상으로
 
 ---
 
-# How I Work
+# 일하는 방식
 
 ## 설계
 
@@ -309,7 +309,7 @@ Oracle Cloud Infrastructure를 이용하는 고객사·관리자를 대상으로
 
 ---
 
-# Other Experiences
+# 기타 경험
 
 ## 자격증
 
