@@ -59,5 +59,4 @@ NEXT_PUBLIC_BASE_PATH="" npm run build
 
 ## 디자인 참고
 
-- 톤: [uyu423/resume-nextjs](https://uyu423.github.io/resume-nextjs/), [alsdud154/resume](https://alsdud154.github.io/resume/)
-- 콘텐츠 소스: [persica.co.kr/career](https://persica.co.kr/career/)
+- 톤: [uyu423/resume-nextjs](https://uyu423.github.io/resume-nextjs/)

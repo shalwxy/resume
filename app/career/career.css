@@ -109,8 +109,9 @@ body.lock{overflow:hidden}
 .career aside.toc.open{display:block}.career .toc-btn{display:block}}
 @media(max-width:600px){.career article .stats{grid-template-columns:repeat(2,1fr)}.career article .cta{flex-direction:column}.career article .btn{justify-content:center}.career .modal{padding:0}.career .modal .box{--modal-w:100vw;--modal-h:100vh;border-radius:0}}
 @media print{.career{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--accent:#000;--soft:#fff}
-.career{font-size:11pt;line-height:1.45}.career .topbar,.career aside.toc,.career .toc-btn,.career footer,.career .cta,.career .modal{display:none}
-.career .hero{background:none;border:0}.career .hero .in,.career .wrap{padding:0}.career .wrap{display:block}
+.career{font-size:11pt;line-height:1.45;min-height:0}.career .topbar,.career aside.toc,.career .toc-btn,.career footer,.career .cta,.career .modal{display:none}
+.career .hero{background:none;border:0;min-height:90vh;display:flex;align-items:center;break-after:page}.career .hero .in,.career .wrap{padding:0}.career .wrap{display:block}
+.career .hero h1{font-size:2.8rem}.career .hero p{font-size:1.15rem}
 .career a.dg{border-bottom:0;padding-right:0}.career a.dg::after{display:none}
 @page{size:A4;margin:14mm 13mm}
 .career article .period a,.career article .cta,.career article .period .sep{display:none}
